@@ -1,4 +1,7 @@
 <!-- SPECKIT START -->
-For additional context about technologies to be used, project structure,
-shell commands, and other important information, read the current plan
+
+Para contexto adicional sobre tecnologías, estructura del proyecto,
+comandos de shell e información importante, lee este plan:
+
+- `specs/taskcamp/plan.md`
 <!-- SPECKIT END -->
