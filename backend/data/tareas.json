@@ -7,5 +7,23 @@
     "prioridad": "alta",
     "estado": "finalizada",
     "id": "f2569568-303b-441d-a256-50ff43535b17"
+  },
+  {
+    "titulo": "Deber de Packet Tracer",
+    "descripcion": "Realizar topologia",
+    "asignatura": "Gestion de Redes",
+    "fecha_entrega": "2026-05-27",
+    "prioridad": "media",
+    "estado": "pendiente",
+    "id": "71d1a90c-7f59-4fb2-bf2b-be2015dfd3db"
+  },
+  {
+    "titulo": "Deber de windows server 2025",
+    "descripcion": "Realizar asignacion mediante DHCP",
+    "asignatura": "Sistemas Operativos 3",
+    "fecha_entrega": "2026-05-28",
+    "prioridad": "baja",
+    "estado": "en proceso",
+    "id": "2ec9ef13-99d9-4f2a-9a62-ac28f2716b1e"
   }
 ]
