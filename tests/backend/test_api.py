@@ -1,8 +1,10 @@
+import importlib
 import json
 from pathlib import Path
 
 import pytest
 
+import backend.app as app_module
 from backend.app import DATA_FILE, create_app
 
 
@@ -117,3 +119,41 @@ def test_resumen(client):
     assert resumen_response.json["tareas_pendientes"] == 1
     assert resumen_response.json["tareas_finalizadas"] == 1
     assert resumen_response.json["tareas_prioridad_alta"] == 1
+
+
+def test_falls_back_to_json_when_mongo_is_unavailable(monkeypatch, tmp_path):
+    temp_file = tmp_path / "tareas.json"
+    temp_file.write_text(
+        json.dumps(
+            [
+                {
+                    "titulo": "Persistida",
+                    "descripcion": "Desde JSON",
+                    "asignatura": "Historia",
+                    "fecha_entrega": "2026-06-07",
+                    "prioridad": "media",
+                    "estado": "pendiente",
+                    "id": "test-id",
+                }
+            ]
+        ),
+        encoding="utf-8",
+    )
+
+    monkeypatch.setenv("MONGO_URI", "mongodb://localhost:27017")
+
+    class BrokenMongoClient:
+        def __init__(self, *args, **kwargs):
+            raise RuntimeError("Mongo no disponible")
+
+    monkeypatch.setattr("pymongo.MongoClient", BrokenMongoClient)
+
+    reloaded_module = importlib.reload(app_module)
+    monkeypatch.setattr(reloaded_module, "DATA_FILE", temp_file)
+
+    app = reloaded_module.create_app()
+    with app.test_client() as client:
+        response = client.get("/api/tareas")
+
+    assert response.status_code == 200
+    assert response.json[0]["titulo"] == "Persistida"
