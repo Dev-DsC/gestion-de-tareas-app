@@ -52,7 +52,14 @@ DATA_FILE.parent.mkdir(parents=True, exist_ok=True)
 
 ALLOWED_PRIORIDADES = {"baja", "media", "alta"}
 ALLOWED_ESTADOS = {"pendiente", "en proceso", "finalizada"}
-REQUIRED_FIELDS = ["titulo", "descripcion", "asignatura", "fecha_entrega", "prioridad", "estado"]
+REQUIRED_FIELDS = [
+    "titulo",
+    "descripcion",
+    "asignatura",
+    "fecha_entrega",
+    "prioridad",
+    "estado",
+]
 DATE_PATTERN = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 
@@ -84,7 +91,9 @@ def create_app() -> Flask:
         if prioridad:
             tareas = [t for t in tareas if t["prioridad"].lower() == prioridad.lower()]
         if asignatura:
-            tareas = [t for t in tareas if t["asignatura"].lower() == asignatura.lower()]
+            tareas = [
+                t for t in tareas if t["asignatura"].lower() == asignatura.lower()
+            ]
 
         return jsonify(tareas), 200
 
@@ -169,12 +178,17 @@ def create_app() -> Flask:
             finalizadas = int(collection.count_documents({"estado": "finalizada"}))
             alta_prioridad = int(collection.count_documents({"prioridad": "alta"}))
 
-            return jsonify({
-                "total_tareas": total,
-                "tareas_pendientes": pendientes,
-                "tareas_finalizadas": finalizadas,
-                "tareas_prioridad_alta": alta_prioridad,
-            }), 200
+            return (
+                jsonify(
+                    {
+                        "total_tareas": total,
+                        "tareas_pendientes": pendientes,
+                        "tareas_finalizadas": finalizadas,
+                        "tareas_prioridad_alta": alta_prioridad,
+                    }
+                ),
+                200,
+            )
 
         tareas = load_tareas()
         total = len(tareas)
@@ -182,12 +196,17 @@ def create_app() -> Flask:
         finalizadas = sum(1 for t in tareas if t["estado"] == "finalizada")
         alta_prioridad = sum(1 for t in tareas if t["prioridad"] == "alta")
 
-        return jsonify({
-            "total_tareas": total,
-            "tareas_pendientes": pendientes,
-            "tareas_finalizadas": finalizadas,
-            "tareas_prioridad_alta": alta_prioridad,
-        }), 200
+        return (
+            jsonify(
+                {
+                    "total_tareas": total,
+                    "tareas_pendientes": pendientes,
+                    "tareas_finalizadas": finalizadas,
+                    "tareas_prioridad_alta": alta_prioridad,
+                }
+            ),
+            200,
+        )
 
     return app
 
@@ -231,7 +250,9 @@ def validate_task_payload(payload: dict, require_all: bool = True) -> list[str]:
     if "estado" in payload and payload.get("estado") not in ALLOWED_ESTADOS:
         errors.append(f"Estado inválido: {payload.get('estado')}")
 
-    if "fecha_entrega" in payload and not valid_date(str(payload.get("fecha_entrega", ""))):
+    if "fecha_entrega" in payload and not valid_date(
+        str(payload.get("fecha_entrega", ""))
+    ):
         errors.append("Fecha de entrega inválida, se espera YYYY-MM-DD")
 
     return errors
