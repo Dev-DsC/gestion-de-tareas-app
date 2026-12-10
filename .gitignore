@@ -33,3 +33,5 @@ backend/data/
 .specify/
 .DS_Store
 Thumbs.db
+.playwright-mcp/
+*.jar
